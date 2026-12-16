@@ -1,0 +1,20 @@
+{
+  "freeze_sha256": "1e9a78dd3772c1b0fdfb3f4cff420a7a954e73a1f2d7d3ac8dc8e5e3136fb137",
+  "scope": "Non-isolated VM. Enrolled workloads run serially. Source reads, status queries, and manuscript editing continued in the background. No local LLM runs during cost enrollment.",
+  "identified_interval": {
+    "activity": "one local manuscript compilation",
+    "start_utc": "2026-11-22T08:10:35.691096779Z",
+    "end_utc": "2026-11-22T08:10:40.744143995Z",
+    "end_filesystem_timestamp_unix_ns": 1795335040744143995,
+    "clock_pair": {
+      "realtime_ns": 1795335710891772778,
+      "monotonic_ns": 692296215500563
+    },
+    "possibly_overlapping_trials_with_one_second_margin": [
+      105,
+      106,
+      107
+    ]
+  },
+  "analysis": "Keep all enrolled trials in the main estimates. Compare estimates excluding this bounded overlap separately as a sensitivity check."
+}

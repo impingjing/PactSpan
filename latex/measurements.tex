@@ -1,0 +1,17 @@
+% Generated from the frozen evaluation by paper-support/paper_evidence.py.
+\newcommand{\psWorkflows}{24}
+\newcommand{\psStages}{56}
+\newcommand{\psDependencies}{28}
+\newcommand{\psParallelWaves}{8}
+\newcommand{\psNativeLateReceiptMS}{182.7}
+\newcommand{\psNativeCgroupGapMS}{30.8}
+\newcommand{\psMCPLateReceiptMS}{183.9}
+\newcommand{\psMCPCgroupGapMS}{25.7}
+\newcommand{\psStructures}{%
+Nginx & Repair and reload & release $\to$ deploy & Start (500 ms), reload (1,500 ms) \\
+Nginx & Ready and restrict & release $\to$ deploy & Start (1,000 ms), start (500 ms) \\
+Ledger & Carry with conflicts & close $\to$ settle & 6 rows quarantined, 0 cents after settlement \\
+Ledger & Clean carry & close $\to$ settle & Balance from 10,282 to 0 cents \\
+Ledger & Independent closings & two independent close $\to$ settle pairs & Left settles to 0 cents, right to 0 cents \\
+Ledger & Empty opening & close $\to$ next & Balance from $-25$ to $-30$ cents \\
+}

@@ -1,0 +1,56 @@
+/* Join kernel waits to the program whose link this thread is releasing. */
+BEGIN
+{
+    printf("clock %llu begin\n", nsecs);
+}
+
+kprobe:bpf_link_free
+{
+    @depth[tid] = @depth[tid] + 1;
+    $link = (struct bpf_link *)arg0;
+    $prog = $link->prog;
+    if ((uint64)$prog != 0 && strncmp($prog->aux->name, "ff_", 3) == 0) {
+        $id = $prog->aux->id;
+        @releasing[tid, @depth[tid]] = $id;
+        printf("event %llu link_free %u %u %s\n", nsecs, $id, tid, $prog->aux->name);
+    }
+}
+
+kretprobe:bpf_link_free
+{
+    $level = @depth[tid];
+    $id = @releasing[tid, $level];
+    if ($id) {
+        printf("event %llu link_done %u %u -\n", nsecs, $id, tid);
+        delete(@releasing[tid, $level]);
+    }
+    if ($level > 1) { @depth[tid] = $level - 1; }
+    else { delete(@depth[tid]); }
+}
+
+kprobe:bpf_trampoline_unlink_prog, kretprobe:bpf_trampoline_unlink_prog,
+kprobe:synchronize_rcu_tasks_rude, kretprobe:synchronize_rcu_tasks_rude,
+kprobe:synchronize_rcu_tasks, kretprobe:synchronize_rcu_tasks,
+kprobe:synchronize_rcu_tasks_trace, kretprobe:synchronize_rcu_tasks_trace,
+kprobe:synchronize_rcu, kretprobe:synchronize_rcu
+/@releasing[tid, @depth[tid]]/
+{
+    printf("event %llu %s %u %u -\n", nsecs, probe, @releasing[tid, @depth[tid]], tid);
+}
+
+kprobe:perf_event_bpf_event
+/arg1 == 2/
+{
+    $prog = (struct bpf_prog *)arg0;
+    if (strncmp($prog->aux->name, "ff_", 3) == 0) {
+        $id = $prog->aux->id;
+        printf("event %llu unload %u %u %s\n", nsecs, $id, tid, $prog->aux->name);
+    }
+}
+
+END
+{
+    printf("clock %llu end\n", nsecs);
+    clear(@depth);
+    clear(@releasing);
+}

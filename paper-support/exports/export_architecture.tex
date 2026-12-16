@@ -1,0 +1,18 @@
+% From latex/: pdflatex -jobname=pactspan-architecture -output-directory=../paper-support/exports ../paper-support/exports/export_architecture.tex
+% Motivation: pdflatex -jobname=pactspan-motivation -output-directory=../paper-support/exports '\def\psFigure{pactspan-motivation}\def\psFigureWidth{\columnwidth}\def\psFigureTitle{PactSpan motivation}\input{../paper-support/exports/export_architecture.tex}'
+\documentclass[letterpaper,twocolumn,10pt]{article}
+\usepackage{usenix,amsmath,tikz}
+\usetikzlibrary{arrows.meta}
+\input{figures/pactspan-icons}
+\providecommand{\psFigure}{pactspan-architecture}
+\providecommand{\psFigureWidth}{\textwidth}
+\providecommand{\psFigureTitle}{PactSpan architecture}
+\hypersetup{pdftitle={\psFigureTitle},pdfauthor={Anonymous}}
+\begin{document}
+\newsavebox{\diagram}
+\sbox{\diagram}{\resizebox{\psFigureWidth}{!}{\input{figures/\psFigure}}}
+\pdfpagewidth=\dimexpr\wd\diagram+8bp\relax
+\pdfpageheight=\dimexpr\ht\diagram+\dp\diagram+8bp\relax
+\pdfhorigin=0pt \pdfvorigin=0pt
+\shipout\vbox{\kern4bp\hbox{\kern4bp\usebox{\diagram}}\kern4bp}
+\end{document}

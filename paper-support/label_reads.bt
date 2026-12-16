@@ -1,0 +1,15 @@
+/* INODEs refer to files created by this one registered generation. */
+BEGIN { printf("clock %llu begin\n", nsecs); }
+
+kretfunc:vfs_read
+/uid == STUDY_UID && retval > 0/
+{
+    $i = args->file->f_inode;
+    if ($i->i_sb->s_dev == STUDY_DEV && ($i->i_ino == CONFIG_INO || $i->i_ino == RESPONSE_INO)) {
+        printf("read %llu %llu %u %u %u %llu %llu %lld %lld\n",
+               nsecs, cgroup, uid, pid, tid, $i->i_ino, args->count, retval, *args->pos);
+        @reads = count();
+    }
+}
+
+END { print(@reads); clear(@reads); printf("clock %llu end\n", nsecs); }

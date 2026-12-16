@@ -1,0 +1,20 @@
+{
+  "study": "Finalization order with the approved content fact reusable",
+  "freeze_sha256": "1e9a78dd3772c1b0fdfb3f4cff420a7a954e73a1f2d7d3ac8dc8e5e3136fb137",
+  "reference_plan": "records/final-service-cost-plan.json",
+  "instances": ["configuration-h00", "reconciliation-h00"],
+  "temperatures": ["cold", "warm"],
+  "orders": ["serial", "parallel"],
+  "configuration": "full-native-async",
+  "retirement": "async",
+  "reuse_validation": true,
+  "blocks": 30,
+  "seed": 202611222,
+  "randomization": "Within each block a CPython random.Random(seed) instance shuffles the instance x temperature x order Cartesian product in its declared order. Jobs run one at a time, and each kernel identity is exactly retired before its next acquisition.",
+  "comparison": "The production finalization schedule is the only treatment. Both arms use Full/native, fenced handoff and production reuse of a matching immutable validation fact. Both fetch the committed bytes under the registered recipient and actually deploy the configuration or post the ledger. Each uses the original deterministic feedback chooser and retains the 60-second execution budget and 180-second approval lifetime.",
+  "temperature": "Every cold call starts with an empty runtime cache. Warm calls acquire the prepared, immutable runtime from the same cache for both orders. Kernel page cache is managed normally.",
+  "primary": "Paired service-return time, serial minus parallel, within the same block, application and temperature. Report the distribution of the 30 paired differences per stratum, including median, quartiles and sign counts. Positive indicates an earlier parallel return.",
+  "observations": "Report validation-begin and validation-end against native wait/handoff, the overlap and wait at their join, and the actual recipient outcome. Report per-cell service, validation and recipient completion distributions with N, median, IQR, P95, P99 using linear interpolation. Handoff is the API's observed successful wait with custody transferred, distinct from exact retirement. Signed gate-minus-validation times are event order, not causal savings.",
+  "failures": "Preserve failures and original enrollment. No retry or substitute observation. Stop if the previous UID cannot be settled. Report failure denominators; timings are for successful observations.",
+  "pilot": "An independently labeled readiness pilot contains all eight arms once. It is never included in the registered thirty blocks."
+}

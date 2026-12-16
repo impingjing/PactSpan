@@ -1,0 +1,39 @@
+/* The driver supplies the device and inode of its newly created experiment directory. */
+BEGIN
+{
+    printf("clock %llu begin\n", nsecs);
+}
+
+kretfunc:vfs_read
+/retval > 0/
+{
+    $file = args->file;
+    $d = $file->f_path.dentry;
+    $inode = $file->f_inode;
+    if ($inode->i_sb->s_dev == FIXTURE_DIR_DEV && str($d->d_name.name, 12) == "server.key") {
+        $parent = $d->d_parent;
+        $live = str($parent->d_name.name, 6) == "live";
+        $service = $parent;
+        if ($live) { $service = $parent->d_parent; }
+        if (str($service->d_name.name, 16) == "service-test") {
+            $dir = $service;
+            $enrolled = 0;
+            unroll(8) {
+                if ($dir->d_inode->i_ino == FIXTURE_DIR_INO) { $enrolled = 1; }
+                $dir = $dir->d_parent;
+            }
+            if ($enrolled) {
+                @events = count();
+                printf("read %llu %u %llu %u %u %u %s %lld\n",
+                       nsecs, $live, $inode->i_ino, uid, pid, tid, comm, retval);
+            }
+        }
+    }
+}
+
+END
+{
+    print(@events);
+    clear(@events);
+    printf("clock %llu end\n", nsecs);
+}

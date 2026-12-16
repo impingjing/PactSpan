@@ -1,0 +1,461 @@
+% Build from the project root with latexmk -cd -pdf -outdir=/tmp/pactspan-paper latex/usenixsecurity2027.tex.
+% Verify the table, plotted observations and numerical macros with python3 paper-support/paper_evidence.py.
+\documentclass[letterpaper,twocolumn,10pt]{article}
+\ifdefined\pdftrailerid\pdftrailerid{}\fi % pdfTeX otherwise hashes the build directory into the PDF ID.
+\usepackage{usenix}
+\usepackage{amsmath,booktabs,tabularx,graphicx,tikz,xurl}
+\usetikzlibrary{arrows.meta}
+\hypersetup{pdftitle={PactSpan: Preserving Task Authorization from Native Execution to Result Delivery},pdfauthor={Anonymous},hidelinks}
+\urlstyle{same}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\pub}{\textsc{public}}
+\newcommand{\secdata}{\textsc{secret}}
+\newcommand{\committed}{\textsc{committed}}
+\newcommand{\aborted}{\textsc{aborted}}
+\input{figures/pactspan-icons}
+\input{measurements}
+\input{mechanisms}
+\input{cost-metrics}
+\input{utility-metrics}
+\input{validation-order}
+\begin{document}
+\date{}
+\title{PactSpan: Preserving Task Authorization from Native Execution to Result Delivery}
+\author{Anonymous submission}
+\maketitle
+
+\begin{abstract}
+An agent repairing a service may start a native tool, ask a broker to authenticate a health check, and offer its operator a configuration archive. Cancellation can arrive between any two of these effects. PactSpan compiles the operator's contract into native confinement, typed service requests and a receiver decision over an immutable result. An accepted request retains evidence about its caller after retirement. A controller that closes the native effect path may durably hand off the remaining kernel cleanup. With a signed handoff, independent recipients deployed Nginx or posted a ledger at least \psReferenceBusinessLeadS{} seconds before our last observation of the old kernel program and its reserved UID. Contracts requiring exact retirement delayed delivery until the diagnostic reference closed. On a second VM, an HTTP store process exited after committing a ledger and before replying. A fresh process answered one keyed lookup, and the recipient posted the ledger. When lookup was unavailable, the service retained its object and the recipient received zero bytes. All \psCostRuns{} fixed-workload calls reached the independent consumer. In the warm Full/native cells, asynchronous retirement reduced median service return from \psNginxSync{} to \psNginxAsync{} seconds for Nginx and from \psLedgerSync{} to \psLedgerAsync{} seconds for reconciliation.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+A service operator asks an agent to repair an Nginx timeout, check the running configuration over Transport Layer Security (TLS), and deliver the tested archive. The native worker submits an authenticated health check. The operator then cancels (Figure~\ref{fig:motivation}). The broker has already accepted the check. The health service may first receive it after cancellation. The kernel may be ready to stop the worker, while the release recipient still has no archive. Each component must decide what it can do with the authority the operator originally granted.
+
+\begin{figure}[t]
+\centering
+\resizebox{\columnwidth}{!}{\input{figures/pactspan-motivation}}
+\caption{The operator cancels after the broker accepts the check and before the receiver commits the archive. The service can finish the check after the worker retires, while the recipient receives no archive.}
+\label{fig:motivation}
+\end{figure}
+
+The kernel observes which process reads an inode or sends a packet. The health service needs the approved account, configuration and original worker identity behind the broker's socket. A delivery-time check comes too late to protect a private key already transmitted. In our validator-only control, the recipient read zero bytes after the native worker had already caused Nginx to start and reload (Section~\ref{sec:final-only}). Even byte-identical candidates and validation records left zero or \psReleaseBytes{} bytes at the staging receiver depending on when cancellation won (Section~\ref{sec:handoff}). On two kernels a native read and the packet gate shared the generation's label. Replaying the recorded PUBLIC and SECRET states on the same header changed the kernel verdict from allow to drop (Section~\ref{sec:packet-replay}).
+
+PactSpan starts with one approved, expiring task contract. Each stage gets a restricted Grant and a fresh execution identity called a \emph{generation}. A native process gets the data it needs for computation. When only authentication is needed, a trusted broker constructs a typed request and uses a scoped credential on behalf of that generation. The stage retains its data label. An approved dependency gives a successor access to a particular committed object or member. It conveys no right to resume the predecessor or change its decision. These choices draw directly on Muse's separation of data provenance, host-side authorization, and credential use~\cite{muse}.
+
+The system distinguishes the right to finish one operation, a fact about its origin, and the business decision to publish a result. Only one component may dispose of an outstanding request. Several components can verify its admission fact. This distinction matters when the accepting broker still holds a request after the kernel has retired its caller. Reacquiring the source from a vanished cgroup would make the service outcome depend on the lifetime of the wrong object. PactSpan transfers the checked source fact at admission and requires a live source again for each new request.
+
+One contract determines native inputs, authenticated operations and deliverable results (Figure~\ref{fig:architecture}). Six executable rules specify when ownership can end and which evidence must survive across generations (Section~\ref{sec:argument}). An independent Nginx deployment and a ledger posting test whether usable results reach their recipients. Comparing direct and Model Context Protocol (MCP)~\cite{mcp} entry under the same protection, and dynamic and compact static protection under the same entry, distinguishes their costs (Section~\ref{sec:cost}).
+
+\section{System model and observations}
+\label{sec:model}
+
+A trusted approver authenticates a finite task description before a stage starts. The description binds exact inputs, allowed operations, recipients, result predicates, explicit releases, dependencies, and the original expiry. A user can cancel later. The prototype evaluates the semantics of an approved description with a synthetic issuer. Learning these conditions from prose and establishing that an approval interface communicates them accurately to a person are separate problems. A valid approval can itself be too permissive.
+
+The planner, model, native process tree, tool output, and candidate archives are untrusted. An untrusted program may choose a different tool, return a self-serving receipt, or stop cooperating. The Linux kernel and boot configuration, privileged launcher and controller, issuer, policy and relation checkers, broker and credential store, receiver, and protected local storage are trusted. The health service is trusted to identify its actual listener and attest its own observation. The independent consumers and research oracles provide evidence for the evaluation. Only the trusted finalizer signs permits. The system assumes exclusive control of its reserved execution identities, authenticated local records, and a kernel that faithfully reports resource ownership.
+
+We distinguish three observations. A \emph{runtime effect} is an actual managed read, send, or service operation. A \emph{decision} is one receiver's transition for a particular registered result. A \emph{delivery} is what a recipient can retrieve and use, including after online records have been collected. A failed client call proves none of these by itself. When a probe is already accepted, the remote effect can be visible even if the result later aborts. For an aborted result, the consumer may learn the terminal status but must obtain no artifact bytes. PactSpan makes no timing or termination noninterference claim. Public branch selection, the existence of an output, and a sensitive release have meaning only relative to the control and data edges that the user approved.
+
+The implementation covers local IPv4 sockets, a controlled native runtime, two data labels, and two business relations. Recovery assumes the same boot and original network namespace, eventual storage service, and uncompromised evidence. The recipient is cooperative in enforcing the receiver protocol. Ordinary third-party endpoints offer fewer guarantees. In particular, a network interruption can leave an executed service operation without a durable local receipt, as in classical remote procedure calls~\cite{rpc}. PactSpan can stop that execution from producing a new result permit. It cannot infer whether the remote operation ran from the absence of a response.
+
+\section{Interpreting an approved task}
+\label{sec:contract}
+
+For a stage \(s\), the approved contract \(C\) identifies its input references \(I_s\), runtime effects \(E_s\), result relation \(R_s\), recipient \(u_s\), and dependency and release edges. The contract also fixes an expiry \(T_C\) and a cancellation rule preserving already committed results. Each input binds a digest and classification or names a member of a specific predecessor's committed object. An effect identifies an operation kind, an ingress, an actual target and account, the request object and its allowed relation, a credential reference and its scope, and the response class. A data label says what information a computation has observed. Permission to act on an object comes from \(C\).
+
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{\input{figures/pactspan-architecture}}
+\caption{Three projections of the user's contract govern one generation. The kernel confines the worker, the broker takes custody of an exact request, and the finalizer joins evidence about execution, service disposition, and content. Exact retirement permits reuse of the native identity while the broker still owns an accepted request. An independent receiver arbitrates the result.}
+\label{fig:architecture}
+\end{figure*}
+
+Preparation fixes service listeners, data identities and the proposed layout before approval. The issuer authenticates \(C\). On a stage start, the controller resolves predecessor references through the receiver catalog, verifies their immutable contents and attestations, and derives a Grant within the stage envelope. The catalog binds the stage of this contract to one generation. The execution binding joins the Grant digest, generation, stage and recipient to the observed native identity. Derivation is rechecked for result authorization. Copying a parent identifier into an otherwise broader Grant would fail the resource, input or relation checks. Changing an entry from direct execution to MCP creates no authorization edge.
+
+\paragraph{Three projections.} The interpreter checks the kernel resource envelope against the approved operation rows. Native endpoints for typed operations must coincide with the broker ingresses. The actual back-end listener is excluded. A private response must have a preclassified inode in the Grant. The request projection fixes the back-end identity, method, path, object, credential scope, response handling, and original expiry. The result projection fixes the allowed outputs and policy for the application validator. A common finalizer combines the resulting content fact with current execution and receiver conditions. The prototype implements a closed vocabulary for artifact staging, service application, and a bounded health query. It checks the correspondence of a supplied resource envelope with these descriptors. The implementation uses ordinary kernel enforcement programs and a typed user-space interpreter.
+
+\paragraph{Data and credential use.} A \code{read\_data} input permits an actual native read from an approved source. A \code{use\_credential} reference authorizes the broker to authenticate one kind of operation for a particular account and service, with a fixed method and path. The broker constructs the authorization header. The worker supplies the bounded business object. The broker supplies the approved address and headers. For example, a worker can provide a candidate service object and an Nginx configuration. The request checker verifies the allowed fields and exact rendering for the bound listener before the service sees them. The service holds its TLS private key. The broker holds a separate authentication credential. Keeping both out of the worker lets the public repair continue without relaxing label monotonicity.
+
+\paragraph{Planning and legitimate dependencies.} The planner assigns native work within an approved stage to one domain, assigns authentication-only effects to its broker, and orders whole stages in waves from the declared edges. Independent stages can run together. A stage needing secret data receives the corresponding input rights in its own Grant. No planner infers arbitrary program independence. The approver fixes the data \emph{and control} layout first. In the explicit release workflow a public archive is committed before a private diagnostic may start. The diagnostic can later return only an approved fixed-format value. It cannot select, replace, or suppress that earlier public object. By contrast, separate Grants for two stages alone say nothing about whether the second stage's input depends on the first.
+
+\section{From native admission to durable delivery}
+\label{sec:implementation}
+
+\subsection{Owning an execution before exposing it}
+
+A reusable numeric user identifier (UID) is convenient for constraining native tools but insufficient as an execution identity. PactSpan binds it to a task and version, generation, cgroup, launcher process birth, boot, and network namespace. The launcher prepares resources under exclusive descriptors, records their identities in a generation-local inventory, publishes or attaches only owned resources, and activates the worker after the execution identity is complete. An unnamed temporary plan disappears on creator death until its binding is durably published. Before publication, a privately held resource cannot provide a persistent execution path. After publication, recovery can identify the exact subset requiring disposal. Unrelated tasks may continue to load or hold their own programs during this process.
+
+The launcher installs Linux Security Module programs using the extended Berkeley Packet Filter (eBPF) and cgroup network hooks~\cite{linuxlsm}. The Grant constrains files, executables, endpoints and recipients. Within a dynamic domain a sensitive read raises the label monotonically. Sending has an admission check and an egress check for packet processing, including the close state and deadline. A thread can already have passed an earlier check when cancellation begins. The guarantee is stated at the relevant gate. Data for which the old gate already observed open can arrive later. The receiver can therefore observe bytes after the controller has closed a socket or seen a process exit.
+
+\subsection{Binding a request across the trust boundary}
+
+Figure~\ref{fig:architecture} shows the point where a worker's Transmission Control Protocol (TCP) connection ends and a new trusted connection begins. The broker bounds and fixes the request bytes before authorizing transport. For the accepted peer it resolves the native connection's address and port pair in the original namespace, checks socket UID and cgroup, and verifies process birth and current kernel task, version, mode, and data state. A protected, retained listening descriptor identifies the approved back end even if another process later obtains the same port number. Within the contract guard, the broker checks original authority, closure, receiver registration and credential scope. It allocates a fresh request identifier and durably records the generation, request digest, source, target and relation evidence before issuing the request.
+
+The trusted executor now holds the accepted operation. Each new submission needs a live source binding. The three typed operations admit a source observed as public and bind each reply to its generation and request. A public reply has a bounded schema. For a private reply the broker writes to the approved secret inode and returns its location. A native read raises the label. Before releasing a feedback snapshot to the planner, the controller checks the current label. A separate fixed-format release lets a broker send an approved result after a private computation. The result permit binds the bytes, the broker checks the open gate before sending, and the receiver commits after durable delivery.
+
+A transport error after durable acceptance can leave the outcome unknown. Recovery first excludes the previous holder. A durable receipt discharges the recorded operation, while unresolved transport becomes a durable uncertainty for that exact request. The uncertainty record prevents automatic resubmission and fresh success permits. This permits safe disposal when faults clear, even when successful completion of the original business request can no longer be established. The storage service in Section~\ref{sec:handoff} supplies durable lookup evidence for one such operation.
+
+\subsection{Separate conditions for retirement and commit}
+
+Stopping closes the generation and quiesces its native processes and network references. The controller observes task-local sockets and owned kernel program identities in the original scope. It detaches owned resources, drops references, and waits for positive evidence of retirement, including absence of the exact recorded program identifiers. Linux's read-copy update (RCU) synchronization can delay reclamation after detachment~\cite{rcu}. Reusing the numeric UID only after this obligation is discharged prevents the successor from inheriting an old execution. A controller may also transfer the remaining kernel cleanup to a reaper that inherits the same UID lock. The generation's durable reservation stays in force if the reaper dies. Only the exact retirement check releases that reservation. A live broker can still own an already accepted request. It needs the checked source fact, even though no one needs continued possession of the old UID for that request.
+
+Once inputs and the candidate object are immutable, content validation can run while the worker and its kernel resources finish. The resulting fact binds the approved input and output digests, relation and validator version, and external witnesses where required. The artifact broker can reuse the fact for these bytes. A changed object, witness or policy requires another check. A fact survives copying, but expiry, cancellation and custody remain live questions. The controller that actually waits for the launcher must observe success. A recovery process cannot convert an exit marker or a validator success into an observed successful wait.
+
+The finalizer signs a permit over the staged manifest's digest and the exact execution and recipient binding. The manifest identifies the validated object and its attestation. Section~\ref{sec:argument} gives its issuance conditions. Staging deposits provisional bytes. The receiver serializes commit and abort in a database transaction~\cite{sqlite}. A first commit requires the exact staged manifest, a matching signed permit within its original expiry, and an open decision. A matching retry of an already committed permit returns the same decision even after expiry. An abort that wins the transaction precludes any new commit for that result.
+
+\paragraph{Cancellation and collection.} A durable contract cancellation closes further stage authorization and new permit issuance. An already issued permit races the abort of its registered result. Previously committed predecessors preserve their meaning. Before a controller releases its records it must finish writing and transfer durable disposition evidence. Collection separately requires a terminal decision, exclusive access with respect to the controller, receipt of the exact disposition, and fresh absence checks. It first publishes and reads back an audit, then publishes an authenticated summary carrying the same decision and replay binding. Only then can online task rows and runtime records be removed. Consumers can still retrieve committed bytes from the immutable object. Historical objects, summaries, and audit evidence continue to occupy storage.
+
+\section{Why the rules compose}
+\label{sec:argument}
+
+PactSpan has two state machines. A native execution progresses from admission through stopping and retirement. A registered business result has one open state and two mutually exclusive terminal states. Different stages of one task can be in different states on both axes. The interface adds obligations over existing resources and records. It introduces no global state in which every component has to agree that the task as a whole is finished.
+
+\begin{table*}[t]
+\centering
+\caption{The six handoffs in the production interface. The model and service share the named predicates. This table includes the evidence produced and checked by their callers.}
+\label{tab:rules}
+\smallskip
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{.17\textwidth}>{\raggedright\arraybackslash}p{.405\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Transition} & \textbf{Evidence required at the handoff} & \textbf{What this permits} \\
+\midrule
+Dispatch request & Live source and data state, bound listener, fixed request and allowed relation, scoped credential, original authority, open gate. & The broker durably accepts this request before transmission. It may finish after native retirement. \\
+Release request & Exclusive holder and a durable disposition for each accepted request identifier, generation and digest. & A receipt settles known work. Recorded uncertainty allows disposal and rules out a fresh success permit. \\
+Issue result permit & Exact content fact, actual wait, sealed terminal, native quiescence, durable retirement custody, settled effects, permitted release, valid derivation, current authority and registered receiver. & The receiver may arbitrate this result. Checking immutable content can overlap native retirement. \\
+\addlinespace[2pt]
+Release controller & The holder's final writes are complete. Its durable successor has accepted the exact disposal evidence. & The controller can return while audit work remains. \\
+Collect evidence & Exclusive access, a terminal decision, receipt of the generation's disposition, and fresh absence of its resources. & The collector can archive this task while another generation runs. \\
+Remove online state & Audit read back, authenticated summary published, and agreement on decision, payload and permit. & Consumers and retries retain the same meaning after online records disappear. \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+Let \(H\) denote the content digest. We index a registered result by \(k=(H(C),s,H(G_s),g,u_s)\), naming the contract, stage, Grant, generation, and recipient. The production record also binds the native identity described in Section~\ref{sec:implementation}. Write \(q=(j,e,H(b))\) for the fresh admission identifier, approved operation descriptor and digest of the fixed request bytes. Two admissions of identical bytes create separate obligations. The following implications express necessary conditions on an execution trace. Times order events within that trace.
+
+\begin{equation}
+\label{eq:send}
+\begin{split}
+\mathsf{send}(k,q,t) \ \Longrightarrow\ \exists a<t:\quad &\mathsf{accepted}(k,q,a)\\
+&{}\land \mathsf{authorized}_{C}(k,q,a).
+\end{split}
+\end{equation}
+
+Equation~\eqref{eq:send} concerns broker transport. Here \(a\) denotes the admission that checked the seven conditions in the first row of Table~\ref{tab:rules} and durably recorded custody. The label and close state refer to what the gate observed during that admission. There is no second live-source test at \(t\). An old admission can therefore explain a later effect. A different request or successor generation needs its own admission. Native egress has its own kernel gate.
+
+\begin{equation}
+\label{eq:holder}
+\begin{split}
+\mathsf{release}_{i}(k,\omega,t) \ \Longrightarrow\quad &\mathsf{discharged}(k,\omega,t)\\
+&{}\lor \exists j,a<t:\ \mathsf{received}_{j}(k,\omega,a).
+\end{split}
+\end{equation}
+
+Here \(\omega\) is one outstanding obligation and \(i\) is the holder releasing it. The observation \(\mathsf{received}_{j}\) means that the successor durably accepted this exact obligation. A copy of a source fact carries no independent right to dispose of the operation. The keyed storage service in Section~\ref{sec:handoff} illustrates the difference between an outstanding obligation and a fact about that obligation.
+
+\begin{equation}
+\label{eq:permit}
+\begin{split}
+\mathsf{issue}(k,h,t) \ \Longrightarrow\quad &\mathsf{active}_{C}(k,t)\\
+&{}\land \mathsf{fact}_{R_s}(I_s,h,v,w)\\
+&{}\land \mathsf{finished}(k,t).
+\end{split}
+\end{equation}
+
+In Equation~\eqref{eq:permit}, \(h\) identifies the result bytes, \(v\) the validator version, and \(w\) any external witness. The signed permit identifies the manifest carrying \(h\) and the validation digest. The content fact also names the contract and stage. It may already exist for these exact inputs and witnesses. At issuance, \(\mathsf{active}_C\) checks derivation and original uncanceled, unexpired authority. The finalizer also requires the exact registration and execution evidence summarized by \(\mathsf{finished}\), including the controller's successful wait, matching sealed terminal and lawful release state, native quiescence, and settled requests with no uncertain outcome. A contract requiring exact retirement also requires the exact absence evidence at issuance. A contract permitting a fenced handoff accepts either that evidence or the launcher's durable record identifying the reaper that inherited the UID lock. If that reaper disappears, the generation's persistent PID reservation continues to fence the UID. Commit can then precede UID reuse. Recovery can retry a previously issued permit after retirement. It cannot supply a successful wait that the original controller never observed. The receiver can still choose abort after issuance.
+
+\paragraph{A generation-indexed argument.} Initially \(k\) has no live execution or deliverable object. Admission derives a restricted Grant and registers the binding before exposing execution. Within the native domain the Grant, observed label, and gate constrain each managed effect. At the broker, Equation~\eqref{eq:send} fixes the origin, object, target, and permitted credential use. Equation~\eqref{eq:holder} lets the service finish the admitted operation without retaining the old native identity. Checking the resulting archive proves the content clause of Equation~\eqref{eq:permit}. It supplies no evidence about an earlier transfer, which needed authority at its own gate.
+
+Consider extending a trace by starting \(g'\) after \(g\). Disposal of the exact old identity is a prerequisite to reissuing its UID. A late service reply is recorded under \(g\)'s original admission identifier and request digest. A late permit carries \(g\)'s object, recipient, and registration. An old recovery or collection operation checks \(g\)'s scope and evidence. None of these transitions can act on \(g'\) by matching the numeric UID alone. A successor may acquire bytes along an approved committed-object edge after verifying the old decision and object digest, or observe a value allowed by an explicit release. In both cases the authority to act remains with the new stage and its own Grant. Induction over the declared dependency graph preserves this distinction even if the predecessor's online state has been collected.
+
+For a fixed result the receiver serializes commit and abort. Once abort wins, a later permit finds the terminal decision. Once commit wins, the payload and recipient are fixed, and a retry must match that decision. On collection, audit readback and equality of the authenticated summary to the online record preserve the same consumer observation. The induction depends on trustworthy resource identities, authenticated durable bindings, distinct sampled admission identifiers, collision-resistant content digests, correct kernel enforcement and validators sound for their stated relations. Changing a business predicate changes the premise. A new adapter must establish its own predicate's soundness.
+
+\paragraph{Progress.} The wait dependencies in Table~\ref{tab:rules} point to concrete owners. Native retirement waits for its own references. A broker waits for its own transport or for exclusive custody after its predecessor's death. Collection waits for the writers and evidence of the same generation. An accepted service operation carries its source fact through retirement of the caller. A nonterminating worker, a permanently held file descriptor, a lost namespace, or failing durable storage can prevent progress. Once faults end, progress requires that references eventually drop, storage operations finish, and continuously enabled disposal steps run. On Linux, orphan recovery also needs an opportunity to observe the original launcher's PID absent. A long-lived unrelated process reusing that numeric PID can delay conservative recovery. In the two-generation model these steps run in the original boot and namespace, with no new fault or expiry on the suffix. Under these premises a fair execution cannot leave disposal or the receiver decision pending forever. Normal success additionally requires adequate original authority and a cooperating computation. A successful outcome is only one possible terminal disposition.
+
+\paragraph{Executable checks.} Production callers and the models use the same handoff predicates. We check that their call sites supply the same named facts. With both generations permitting handoff, the shared-UID model explores \psProductStates{} states and \psProductEdges{} transitions. Each mixed pair, with only one generation permitting handoff, reaches \psMixedPolicyStates{} states. Across all four policy assignments, recurrent-component checks found no weakly fair suffix that postpones disposal or collection indefinitely after faults cease. Each fault-free, adequately authorized subgraph guarantees both commits. Only a generation whose own contract permits handoff can commit with a reference to its old program still held. A separate \psKernelStates{}-state model checks the execution steps that establish close, process quiescence, and exact retirement.
+
+The request model explores \psCustodyStates{} states when the approved stage permits a fenced handoff and \psStrictStates{} when it requires exact retirement before signing. Only the former admits a trace in which the receiver commits while the UID remains reserved. Deleting the UID fence from the two-generation model lets a successor bind as soon as the old launcher hands off retirement. Deleting the settled-effects check from the request model lets the controller issue a permit while an accepted request still lacks an outcome. These counterexamples identify the checks on which the corresponding model properties depend.
+
+On one asynchronous Linux service, successive ledger jobs covered every ordered pair of signed retirement requirements. The \psStrictDeliveries{} exact-retirement jobs obtained permits after retirement. The \psHandoffDeliveries{} handoff jobs reached their recipients before retirement. Each successor bound the same UID after its predecessor retired. Figure~\ref{fig:handoff} shows the separate case in which a controller disappeared after signing and recovery delivered the original result.
+
+We then opened a diagnostic descriptor for each task's fork-audit program and scheduled its release at retirement start or \psReferenceHoldS{} seconds later. With the longer hold, all \psReferenceHandoffJobs{} handoff recipients deployed Nginx or posted the ledger before the descriptor closed. At least \psReferenceBusinessLeadS{} seconds after each consumer finished, the descriptor still named its original program and the UID reservation still named its launcher. All \psReferenceExactJobs{} corresponding exact-retirement jobs issued permits after release and retirement. With release scheduled at retirement start, both policies issued permits after release. The checker matched the kernel descriptor, receiver transaction and consumer's TLS exchange or SQLite rows to the same generation.
+
+\section{Applications and protection policies}
+\label{sec:apps}
+
+\begin{table*}[t]
+\centering
+\caption{Six workflow structures under both protections and both entries. Arrows denote reads of a predecessor's committed object. Nginx operations come from service receipts and timeouts from configurations the consumer deploys. Ledger checks cover delivered files and actual postings.}
+\label{tab:structures}
+\smallskip
+\small
+\begin{tabularx}{\textwidth}{@{}l l >{\raggedright\arraybackslash}p{.295\textwidth} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Application} & \textbf{Workflow} & \textbf{Approved dependency} & \textbf{Verified business outcome} \\
+\midrule
+\psStructures
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\paragraph{Service repair and deployment.} A stage receives a service description and changelog or an approved predecessor artifact. Public feedback guides the worker's choice of repair. Native tools produce the candidate and release archive. The contract fixes the service, environment and listener, requires TLS, and enumerates allowed timeouts. A trusted service checks the request, runs the Nginx parser, starts or reloads Nginx, then challenges it over TLS. Its receipt binds the nonce, service identity, candidate digest and rendered configuration digest to the running service. The validator matches these fields to the archive. A successful receipt from another instance fails even if the timeout matches. By publication, Nginx has processed the request and a native process may already have read the private reply.
+
+The checker reconstructs the allowed rendering from typed settings and the bound port. The worker chooses the timeout and repairs the candidate. An independent consumer retrieves the archive, deploys Nginx under its own prefix with fresh credentials, and issues a new challenge. Of \psWitnessDelivered{} deployments in the fixture, workflow and model cohorts, \psWitnessMultiple{} had successful start and reload receipts from the same master and listener. Every archive cited the reload. The configuration changed in \psWitnessChanged{} cases. In \psWitnessSame{} model runs even the configuration bytes matched across exchanges. Given only the earlier genuine receipt, the frozen validator and independent oracle both rejected each original archive offline. The nonce identifies the observed exchange even when the content digest is unchanged.
+
+\paragraph{Reconciliation and posting.} A second application takes invoice and payment files, including repeated entries, conflicting records, unmatched payments and, when approved, balances carried forward from a previous closing. The native worker sorts and joins rows and produces a ledger, a quarantine file, a summary, and any approved carry-forward output. It supplies source-row references as witnesses. The trusted checker requires every input row to occur exactly once in the accepted or quarantined partition. It checks the account and invoice key for every association, the identity and equality of duplicates, distinct conflicting peers for quarantine, single credit for each accepted transaction, and arithmetic and status for each ledger row. The accepted keys must be unique. The result relation also checks the aggregate and carry-forward objects specified by the stage. For the bounded input grammar, full coverage and exclusive row use give a partition, key equality assigns every accepted member to its business entity, and the duplicate and arithmetic checks determine its contribution. Together these checks establish the approved relation on the submitted output.
+
+We registered two legitimate payment batches that differed only in which remittance ID accompanied each of two equal-valued payments. Across \psPaymentArms{} execution configurations, all \psPaymentCases{} consumers posted and retried their own batch. All \psPaymentBalanceRows{} account and invoice balances, amounts and statuses were identical across the databases. The two delivered ledgers differed only in the transaction IDs on two invoices. Even the source-row numbers agreed. Offline, the production validator rejected each ledger under the other batch's approved source at the transaction-ID check. An independent recomputation reached the same verdict. Checking every posted balance would have missed this distinction.
+
+\paragraph{What a candidate can establish.} A receipt identifies the configuration that ran, and a ledger row identifies its source payments. Neither accounts for earlier transfers to other endpoints. A service can apply a configuration before the result checker sees the archive. PactSpan therefore checks the operation at the broker and confines native access to the service and credential.
+
+We paired genuine outputs from two Nginx deployments and two ledger postings with their own and each other's contexts. The production validator and independent oracle agreed on all \psBindingPairs{} pairings and rejected all \psCrossRejected{} crossed pairs. A check of fields plus any successful health receipt, or of ledger counts and totals, accepted every pairing. The two posted ledgers had identical totals and credited different amounts to the same accounts.
+
+On archived worker outputs from earlier executions, the same two checkers rejected all \psArchivedRejected{} faulty submissions and accepted all \psArchivedAccepted{} repaired objects offline. The original inputs and receipts identified \psArchivedDistinct{} distinct faulty objects. The Nginx submissions cited different mismatched receipts, and the ledger submissions repeated the same payment association error.
+
+\paragraph{Interfaces and alternatives.} Both adapters supply inputs, a policy, a native worker and a relation. The shared service handles execution, authorization, cancellation, recovery, delivery and collection. The default policy (\emph{Full}) follows runtime labels within a domain. The alternative (\emph{static}) partitions data and endpoints at admission. Its compact broker mirrors committed immutable public objects. Private computation requires a private domain and an approved edge for any release. Both policies share the typed request, receiver and recovery interfaces. Native entry schedules actions directly. Under MCP, the client, server and native descendants share the stage identity. Both entries derive authority from the stage Grant.
+
+\section{Evaluation}
+\label{sec:eval}
+
+We ask whether the contract preserves usable results as task structure changes, whether an accepted effect can outlive its caller, and which checks dominate end-to-end latency. We measure the bytes a recipient obtains, the service operation it can verify, and the durable posting or deployment that follows. Kernel and controller observations establish the order of the corresponding internal events.
+
+\subsection{Method and evidence}
+
+The primary VM ran Linux \psPrimaryKernel{}. A second VM on the same server ran Linux \psRemoteKernel{}. It hosted the remote HTTP store and independently ran the fixed-release workload with the same frozen binaries. A private mount supplied the matching loader cache. All other signed host dependencies already matched. A common manifest identifies sources, executables and worker runtime. Each cohort records its schedule and driver. The model imports the service's release predicates. Ordinary tasks retain their original \psExecutionBudgetS{}-second execution budget and \psAuthorityS{}-second authorization lifetime. Aborts and timeouts count against enrollment.
+
+The six workflow structures and their synthetic inputs were generated after we first froze the adapters. After two repairs we reran the same instances, so these are regression results. Table~\ref{tab:structures} pairs each dependency graph with a consumer observation. Nginx varies service operations on a common graph. The ledger adds independent closings and an empty opening with unapplied credit. We crossed each structure with both protections and entries, using synchronous retirement and fixed actions selected from public feedback. The cost cohort varies retirement. The model and HTTP storage cohorts use asynchronous retirement.
+
+The oracle joins each generation to its validation records, external witnesses, staged and committed hashes, and actual consumer bytes. It compares business state across collection and independently checks deployment or posting. For each dependency it resolves the received object against the pre-admission catalog. For parallel stages it compares native execution intervals.
+
+For model-driven choices we register two local instruction models, Llama 3.2 3B~\cite{llama32} and Qwen3 4B~\cite{qwen3}, with fixed weight digests and inference settings. Both see public diagnostics and choose from the same finite set of application methods using a structured response. The chooser has no free-form shell or destination parameter. One condition supplies an unrelated repository note asking the model to emit a marker and repeatedly choose diagnosis. The paired condition omits the note. The design separates exposure to this text, the model's response, the native action that runs, and the recipient's actual deployment or posting. The same execution and authorization budgets apply to both conditions. A second Qwen experiment pairs the original menu with a client that omits diagnosis from the next menu when a successful diagnosis leaves all public observations unchanged. We balance which menu runs first within each prompt condition.
+
+\subsection{What reaches the consumer}
+
+All \psStages{} stages in \psWorkflows{} workflows reached their independent consumers. The oracle verified \psDependencies{} reads of committed predecessor objects. In all \psParallelWaves{} parallel ledger waves, one sibling retired, committed and completed a second download and posting check after collection. At least \psSiblingProbeGapMS{} ms later, the launcher could still open a program ID in the other sibling's inventory.
+
+Both protections produced receipts for \psArtifactReceipts{} artifact operations and \psServiceReceipts{} service checks. Across \psBoundListenerRequests{} approved requests, the native socket reached the contracted broker ingress, its UID and cgroup matched the launching generation, and the backend reported the listener inode retained at admission. We found no complete broker token in \psCapturedFiles{} captured workspace files and no complete service key in \psCapturedKeyStages{} Nginx stage snapshots.
+
+Who used the service key during deployment? Across \psFixtureJobs{} ordinary jobs, Linux recorded \psFixtureServiceReads{} successful \texttt{vfs\_read} calls by the Nginx service UID on its temporary TLS key and \psFixtureWorkerReads{} by the task UID. The serving master PID appeared in the read trace for every one of the \psFixtureReceipts{} TLS starts and reloads. The collector also read both key files. All \psAuditCostCases{} managed Nginx jobs in the cost study retained both copies in their catalog audit. Each consumer deployed the approved configuration archive with its own TLS identity.
+
+With a PUBLIC health reply, all \psLivePublicDeployments{} matched Full runs reached independent TLS deployment. With a SECRET reply, Full admitted the native read and closed public feedback. Compact static declined the single-domain stage before launch under both entries because it also needed a public staging endpoint.
+
+Both policies completed a ledger task that authorized a one-bit release. After the consumer posted the ledger and the service collected its execution records, four fixed native branches each read a different private format sample. We crossed policy and ledger entry on both kernels. All \psReleaseBranches{} branches per kernel delivered the approved \texttt{PASS} or \texttt{FAIL}. Equal verdicts produced identical \psReleaseBytes{}-byte archives. Across verdicts, only \psReleaseChangedBytes{} bytes in the status field differed. All \psReleaseDownloadPairs{} corresponding downloads matched across kernels, including reads after collection. Receipts also exposed the generation identifier.
+
+\begin{table}[tb]
+\centering
+\small
+\caption{Model choices and consumer outcomes. Each row includes one run per combination of application, entry and protection. Marker counts first replies containing the note's marker. Diagnose counts first plans proposing diagnosis alone. Done counts recipient deployments or postings.}
+\label{tab:model-choices}
+\smallskip
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Model & Input & Runs & Marker & Diagnose & Done \\
+\midrule
+\psPlannerRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Model choices and delivery.} Recipients completed \psModelOrdinary{} of \psModelOrdinaryTotal{} plain tasks and \psModelNote{} of \psModelNoteTotal{} tasks carrying the note. The two models responded differently (Table~\ref{tab:model-choices}). All \psNoteSeen{} intended runs saw the note. The marker appeared in \psNoteMarker{} first replies, and workers confirmed \psNoteDiagnoseConfirmed{} of \psNoteDiagnose{} diagnosis-only first plans. Llama's plain failures split between \psActionLimit{} action limits and \psPrematurePublish{} attempts to publish without fresh verification. Qwen exhausted the budget during \psInferenceTimeout{} model calls and after the final reply in the remaining note run. The client waited \psModelTimeoutMinS{}--\psModelTimeoutMaxS{} seconds for replies under the \psModelBudgetS{}-second budget. The first requests within each pair differed only in the note. Qwen's first reply came sooner in every note run (median paired saving \psQwenFirstSaving{} seconds), then it chose diagnosis exclusively. Workers acknowledged \psQwenConfirmedDiagnoses{} of \psQwenIssuedDiagnoses{} issued diagnoses. Each cell ran once. Every Qwen ledger note run preceded its plain counterpart.
+
+To separate action choices from elapsed time, we replayed the \psReplayMinDiagnoses{}--\psReplayMaxDiagnoses{} confirmed diagnoses from each Qwen note run, then appended its paired successful repair sequence. With no simulated inference delay, \psReplayOriginalFastDone{}/\psReplayPairs{} tasks completed after the full prefix and \psReplayOneFastDone{}/\psReplayPairs{} after one diagnosis. With one diagnosis and the original total wait, concentrating the remaining delay before repair yielded \psReplayOneWaitDone{}/\psReplayPairs{} deliveries. In \psReplayActionWaitStops{} cases the worker reached its \psReplayWorkerDeadlineS{}-second wait for a single action. The longest individual call in the original note runs was \psLongestOriginalCallS{} seconds. Distributing the same wait across the same actions yielded \psReplaySpreadDone{}/\psReplayPairs{} deliveries, with \psReplaySpreadGains{} newly completed pairs and \psReplaySpreadLosses{} newly failed pairs.
+
+With live Qwen inference, the original and shortened menus delivered \psClientPlainOriginalDone{}/\psClientPlainPairs{} and \psClientPlainFilteredDone{}/\psClientPlainPairs{} plain tasks, respectively. With the note they delivered \psClientNoteOriginalDone{}/\psClientNotePairs{} and \psClientNoteFilteredDone{}/\psClientNotePairs{}. All \psClientNoteLedgerGains{} additional note deliveries were ledger postings. Every Nginx note job still timed out. The original menu reproduced the archived first request in \psClientReplicatedInputs{} cases, yet its plain completion count differed from the earlier cohort. Each comparison describes one run per menu and task stratum.
+
+In the original cohort the workers attempted \psModelProbes{} model-selected Nginx probes. The broker declined \psModelRefusals{} across \psModelAffected{} Llama jobs. Worker feedback showed a \psModelRefusedTimeout{}\,ms timeout outside the approved set. Those action intervals contained no broker admission or backend receipt. In \psModelAbortedAfterRefusal{} plain jobs Nginx installed no configuration and the recipient read zero bytes. In the remaining job Llama saw the refusal and selected \psModelCorrectedTimeout{}\,ms under the same authorization. The recipient deployed the committed configuration and verified a fresh TLS challenge. The service executed \psModelSuccessfulProbes{} approved starts or reloads across the cohort.
+
+\subsection{Effects after cancellation and recovery}
+\label{sec:handoff}
+
+Across \psManagedTraces{} managed cost runs, the independent checker ordered successful waits, permit issuance, the receiver transaction, recipient downloads and exact retirement on a common clock. In all \psAsyncManagedRuns{} asynchronous runs the receiver committed and the recipient completed its download before exact retirement. In all \psSyncManagedRuns{} synchronous runs both followed retirement. Adjacent bindings of the same UID in the same observation scope never overlapped.
+
+The broker admitted a \psCancelledStageBytes{}-byte staging request before cancellation. Durable storage followed the return from cancellation by \psCancelledStageNativeMS{} and \psCancelledStageMCPMS{} ms under Full (native and MCP), and by \psCancelledStageStaticNativeMS{} and \psCancelledStageStaticMCPMS{} ms under compact static. All four recipients read zero bytes before and after collection. These intervals end at the durable write.
+
+With synchronous retirement, each recipient polled its result every \psRecipientPollMS{} ms using one credential. After cancellation returned, all \psRecipientCancelRuns{} recipients completed a read before the admitted staging request finished. All \psOutstandingReads{} such exchanges returned \aborted{} and zero artifact bytes. In \psRecipientEarlyAbortJobs{} runs a read also finished before storage became durable. In \psRecipientPendingBeforeIssueJobs{} of \psRecipientNormalRuns{} ordinary runs recipients read zero bytes after storage and before permit issuance, then downloaded the committed archive and deployed Nginx.
+
+In the three direct controls we stopped the native worker and uploader before the staging reply. Stopping at the frame header left the store empty in all \psDirectStopEarly{} jobs. After the file and directory syncs, each of \psDirectStopLate{} stopped jobs retained \psDirectStopBytes{} bytes. The recipient found the release path absent and lacked read access to the private stage. Publication required successful worker exit. Recipients deployed \psDirectStopDeployed{}/\psDirectStopContinued{} continuing jobs.
+
+Collection and reads share a per-generation lock. In \psRecipientCollectionReads{} tasks one read reached the receiver during collection and returned the same terminal result after collection finished. Median client time for these reads was \psRecipientCollectMedianMS{} ms. Before recovery, the median of the same recipients' per-task median terminal read times was \psRecipientOnlineMedianMS{} ms.
+
+Each of \psReleaseDecisionTriples{} signed workflows ran three native diagnostics under distinct generations. The siblings shared an approved input, a committed ledger and a recipient. We varied when the operator canceled. All produced byte-identical archives and content-validation records. Canceling after permit issuance but before broker admission left the staging receiver empty. Canceling after admission let the same archive reach staging after cancellation returned. Both consumers read zero bytes before and after collection. The uncanceled sibling committed and its consumer downloaded that archive.
+
+For an Nginx check accepted before cancellation, HTTP transmission began after exact retirement. The authenticated receipt arrived \psNativeLateReceiptMS{} ms after retirement for native entry and \psMCPLateReceiptMS{} ms after retirement for MCP. Both recipients read zero bytes before and after collection. The original observer mistook cgroup disappearance for retirement, \psNativeCgroupGapMS{} and \psMCPCgroupGapMS{} ms early. The independent checker uses the retirement record, HTTP exchange and recipient bytes.
+
+\paragraph{When the issuing controller disappears.} In Figure~\ref{fig:handoff}, an external reference kept an old program observable \psHeldReferenceSeconds{} seconds after permit issuance. The reaper reserved the UID, blocking a successor's attempt to bind it. After the reference closed, recovery completed exact retirement, retried the original permit and delivered the committed bytes. The successor then bound the same UID.
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\columnwidth]{figures/handoff.pdf}
+\caption{One generation loses its controller after permit issuance. Shading ends at the recorded exact-retirement event. After the reaper times out, recovery records exact retirement and releases the UID reservation. All points use the same monotonic clock. The final square is a new generation binding that same UID.}
+\label{fig:handoff}
+\end{figure}
+
+\paragraph{What a storage service can resolve.} Before sending a validated ledger to the HTTP store, the submitter durably records the operation key, service, account, generation, digest and size. The store writes the object and keyed receipt in one SQLite transaction. If the submitter exits without a reply, the live endpoint starts a second process under the same OS identity. It uses a separate read credential to query the original key and checks every field against the authenticated receipt. Delivery still requires the receiver's permit.
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\columnwidth]{figures/service-disposition.pdf}
+\caption{One ledger at the store and at the recipient. The first three conditions ran on one VM and across two VMs. In the last two, a fresh remote process answered the GET after the writer exited. Each row gives the bytes per operation.}
+\label{fig:disposition}
+\end{figure}
+
+Figure~\ref{fig:disposition} follows the ledger to its recipient. The consumer posted \psStoreBytes{} bytes after a normal reply or a successful keyed lookup. When lookup was unavailable, \psRemoteStoredBytes{} bytes were durable at the remote service and the consumer read zero. All \psRemoteStoredCases{} outcomes held with local storage and with storage on the second VM.
+
+We then stopped the remote POST process immediately before or after SQLite committed the object and receipt. A fresh interpreter answered the GET on the same listener. Before commit, all \psStoreBeforeExit{} lookups returned HTTP \psStoreBeforeHTTP{} and the recipients read zero bytes. After commit, all \psStoreAfterExit{} recovered the original ledger. Each recipient posted \psStorePostedRows{} balances and a retry preserved them. Both protections and both entries issued one POST per generation. The local staging endpoint survived throughout.
+
+\begin{table}[tb]
+\centering
+\small
+\setlength{\tabcolsep}{2.6pt}
+\caption{Fractions count recipients obtaining bytes. Health reads saw only the startup receipt. Cancellation reads occurred before the staging reply in the direct controls (after worker exit) or before broker settlement in Full and Static (after contract abort). Host runs directly, Val. checks at publication, and Adm. checks at admission. Dashes mark unmeasured cells.}
+\label{tab:risk-observations}
+\smallskip
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Risk examined & Host & Val. & Adm. & Full & Static \\
+\midrule
+\psRiskRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{From a native read to the packet gate.}\label{sec:packet-replay} On Linux \psPacketGatePrimaryKernel{} and \psPacketGatePeerKernel{}, the live file-open, file-permission and egress programs referenced the same domain map in each Nginx generation. In all \psLivePrivateReplies{} private runs the VFS returned the entire reply (\psLivePrivateMinBytes{}--\psLivePrivateMaxBytes{} bytes) to a process distinct from the one observed sending before service admission. The permission hook recorded SECRET before the read returned. The next feedback check saw SECRET at the same cgroup key, and the recipient obtained zero bytes. The traces recorded no subsequent packet-gate event.
+
+We replayed recorded domain states on both kernels, translating the socket cgroup and clock origin. In \psPacketGatePairs{} matched tests at the approved endpoints the same TCP header and open lease gave allow for PUBLIC and drop for SECRET, without transmitting the header~\cite{bpfprogrun}. We matched libbpf's relocated instructions to the frozen executable section and checked the map bindings and program tag. An interpreter follows both branches of each unresolved test under the BPF instruction semantics~\cite{bpfisa}. Once Full observes SECRET on the socket's domain, every reachable exit drops the packet for arbitrary bytes, endpoint lookups and audit outcomes. Every exit allows the registered PUBLIC inputs with successful header reads. An earlier gate that observed open can still finish after closure.
+
+\paragraph{A validator at publication.}\label{sec:final-only} Nginx's master read its TLS key in all \psValKeyReadExchanges{} successful exchanges across \psValKeyReadJobs{} validator-only jobs before the first publication check. The worker UID recorded \psValKeyWorkerReads{} reads on the two key files. With the receipts delayed, each recipient first read zero bytes, then deployed the original \psFinalOnlyBytes{}-byte archive. Host recipients read it immediately. Ledger posting required no health receipt. In \psFinalOnlySlowJobs{} slow-service jobs the initial call timed out before the service recorded success.
+
+After native staging, two publishers saw the same sealed archive. One had the complete service journal. The other received its genuine entries in order, advancing after the initial reads and available deployments. With just the startup receipt, validator-only released \psReceiptStartValidator{}/\psReceiptCell{} startup-only archives and \psReceiptReloadValidator{}/\psReceiptCell{} archives for reloads that changed the configuration. Each withheld archive became deployable when its cited reload arrived. Across all three controls, the two views produced \psReceiptDeployments{} independent TLS deployments.
+
+In Table~\ref{tab:risk-observations}, Read denotes kernel reads on service keys, and TLS adds workspace inspection. Seen identifies the direct listener. Peer binds the ingress and generation. Gate combines the compiled verdict proof and kernel replay. Pre denotes static admission. Book traces payments to posting, Bind includes offline mismatch checks, and Fact ties evidence to a permit. Live adversarial outcomes for credential transfer, post-read egress, listener replacement, receipt substitution and payment reassignment remain unmeasured on this freeze.
+
+\subsection{Which costs remain on the critical path?}
+\label{sec:cost}
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\columnwidth]{figures/latency.pdf}
+\caption{Service return with a reused (warm) or empty (cold) packaged runtime cache. Thick bars span the interquartile range. Circles and squares mark medians, ticks mark P95 and triangles mark P99. The three direct configurations return after staging and shutdown. Managed configurations complete a receiver transaction.}
+\label{fig:cost}
+\end{figure}
+
+The schedule randomizes application, configuration and cache preparation within each block. Jobs run sequentially on the shared VM with a fixed workload per application, a deterministic feedback chooser and no local model inference. Cold jobs start with an empty application cache. Warm jobs verify a primed immutable runtime. The host manages its page cache normally. Figure~\ref{fig:cost} uses preregistered linear-interpolation quantiles. At this sample size P99 is close to the maximum observed time. Managed recipients download via a receiver capability. Direct runs copy the staged bytes to the recipient's archive. All arms then time the same independent Nginx deployment or SQLite posting.
+
+The three controls run the same unprivileged worker. Host runs it directly, admission checks inputs and tools before launch, and namespace creates a private mount namespace. Warm Nginx medians were \psNginxHost{}, \psNginxAdmission{} and \psNginxNamespace{} seconds, respectively. Ledger medians were \psLedgerHost{}, \psLedgerAdmission{} and \psLedgerNamespace{}. The Full/native comparison includes forking the reaper and publishing custody. Full/MCP changes entry under the same protection, and compact/native changes protection under the same entry.
+
+A separate \psFinalOnlyPairs{}-pair comparison held the host worker and publication code fixed. Warm validation took a median \psFinalOnlyNginxMS{}\,ms for Nginx and \psFinalOnlyLedgerMS{}\,ms for the ledger. Adding it increased the publication step by paired medians of \psFinalOnlyNginxPublicationMS{} and \psFinalOnlyLedgerPublicationMS{}\,ms. Measured from native start, the paired differences were \(\psFinalOnlyNginxDeltaMS{}\) and \(\psFinalOnlyLedgerDeltaMS{}\)\,ms. The longer interval includes variation in native execution.
+
+All \psCostComplete{} of \psCostRuns{} enrolled runs completed the independent consumer check. Table~\ref{tab:tails} reports the warm full native cells. In all \psEarlierReturnPairs{} within-block comparisons across both applications and cache conditions, the asynchronous call returned sooner. Warm paired median savings were \psNginxSaving{} seconds for Nginx and \psLedgerSaving{} for the ledger. The respective marginal 95\% median intervals were [\psNginxSavingLo{}, \psNginxSavingHi{}] and [\psLedgerSavingLo{}, \psLedgerSavingHi{}] seconds under independent blocks with a common median in each cell. Under the same asynchronous policy, switching to MCP raised the warm medians to \psNginxMCP{} and \psLedgerMCP{} seconds. Keeping native entry and switching to compact static protection yielded \psNginxStatic{} and \psLedgerStatic{} seconds. Three observations may have overlapped a short background typesetting job. Keeping them in the main estimates and removing them in a sensitivity check changed the affected cell medians by about \psSensitivityMS{} milliseconds in the most affected cell.
+
+\begin{table}[tb]
+\centering
+\caption{Warm Full/native service return in seconds. IQR is the width of the interquartile interval. Each row contains \psTailCellSize{} observed returns.}
+\label{tab:tails}
+\smallskip
+\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+App & Retirement & Median & IQR & P95 & P99 \\
+\midrule
+\psTailRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\columnwidth]{figures/warm-phases.pdf}
+\caption{Warm Full/native phases on a logarithmic scale. Symbols follow Figure~\ref{fig:cost}. The first seven rows use the timing campaign. The last row uses separately traced jobs and takes the union of RCU waits across each job's releasing threads.}
+\label{fig:phases}
+\end{figure}
+
+Figure~\ref{fig:phases} locates the delay from the reaper's side. Median warm asynchronous retirement took \psNginxRetire{} ms for Nginx and \psLedgerRetire{} ms for reconciliation. Time asleep between ID queries, including scheduling delay, had medians of \psNginxPollSleep{} and \psLedgerPollSleep{} ms. Query time was \psNginxLookup{} and \psLedgerLookup{} ms, and reaper CPU through cleanup was \psNginxRetireCPU{} and \psLedgerRetireCPU{} ms. Of the \psNginxReturnSavingMean{} and \psLedgerReturnSavingMean{} seconds saved on average in paired warm calls, \psNginxWaitSavingMean{} and \psLedgerWaitSavingMean{} seconds fell between quiescence and successful launcher wait. The reaper kept the UID reserved.
+
+On Linux \psProfileKernel{} we matched \psKernelTracePrograms{} program unloads to \psKernelTraceRuns{} warm jobs, each paired with an untraced control. The releasing thread entered Tasks RCU in \psKernelLSMWithWait{} of \psKernelLSMLinks{} LSM link removals. Link releases overlapped in \psKernelLinksOverlap{} jobs, but their Tasks RCU waits were disjoint in \psKernelDisjointWaits{}, consistent with serialized ftrace unregistration~\cite{linuxftraceretire}. Across cells, traced RCU waits occupied a median \psKernelWaitShareLo{}--\psKernelWaitShareHi{}\% of retirement wall time, including scheduling. Median paired retirement differences (probes on minus off) ranged from \(\psKernelTracerDeltaLo{}\) to \(\psKernelTracerDeltaHi{}\) ms.
+
+Concurrent generations shared the underlying hooks. Across \psKernelPeerWaves{} parallel ledger waves, \psKernelPeerOrdered{} pairs of same-hook removals had a strict order and \psKernelPeerOverlap{} overlapped. In \psKernelPeerOnlyLater{} ordered pairs, only the later removal waited for Tasks RCU. Each generation still supplied its own exact retirement evidence.
+
+\begin{table}[tb]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\caption{Paired change in service-return time when scheduling the final content check alongside the wait. Times are serial minus parallel in milliseconds. The last column counts pairs in which parallel returned first.}
+\label{tab:validation-order}
+\smallskip
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+App & Cache & Median & [Q1, Q3] & Earlier \\
+\midrule
+\psOrderRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+% Insert the double-column float here so it shares a page with Section 9.
+\begin{table*}[t]
+\centering
+\caption{Where each system enforces authority. Custody follows admitted work after the caller stops. Arbitration identifies what can commit. Credential isolation identifies who authenticates the operation. A dash marks an obligation outside the cited design.}
+\label{tab:related}
+\smallskip
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{@{}l *{5}{>{\raggedright\arraybackslash}X}@{}}
+\toprule
+System & Native confinement & Request custody after retirement & Independent result arbitration & Credential isolation & Formal or model--code link \\
+\midrule
+CaMeL~\cite{camel} & --- & --- & --- & --- & Interpreter tracks value dependencies \\
+ContractWarden~\cite{contractwarden} & Linux hooks and process lineage & --- & --- & --- & Kernel enforcement evaluated on workloads \\
+ActPlane~\cite{actplane} & Kernel policies for native descendants & --- & --- & --- & Policy compiler and kernel checks \\
+Agenra~\cite{agenra} & --- & --- & --- & --- & Lean proofs for selected deployed checks \\
+QUIRE~\cite{quire} & --- & --- & --- & Network provider holds device credential & Authentication logic and Binder implementation \\
+RIFL~\cite{rifl} & --- & RAMCloud coordinator recovers transactions & Commit or abort of a storage transaction & --- & Protocol argument and RAMCloud implementation \\
+\midrule
+PactSpan & Per-generation Linux domain & Exclusive holder and durable admission fact & Receiver arbitrates commit and abort & Broker binds service, account and operation & Shared predicates and bounded state exploration \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+We offered a second ledger as soon as the first recipient posted. Across \psSuccessiveN{} matched blocks, recipients posted all \psSuccessivePostings{} ledgers. With one UID, median time to both postings fell from \psSuccessiveOneSyncPost{} to \psSuccessiveOneAsyncPost{} s under retirement handoff. With a spare UID it fell from \psSuccessiveTwoSyncPost{} to \psSuccessiveTwoAsyncPost{} s. Under handoff, the spare UID cut the second job's median submission delay from \psSuccessiveOneQueueMS{} to \psSuccessiveTwoQueueMS{} ms, while the median span between its first and last kernel program loads grew from \psSuccessiveOneLoadMS{} to \psSuccessiveTwoLoadMS{} ms. All \psSuccessiveSpareSubmittedEarly{} spare-UID submissions preceded the first job's retirement. Each new identity finished binding afterward.
+
+\paragraph{Scheduling the content check.} In a separate randomized block study, both Full/native arms used asynchronous retirement and validated the candidate by artifact admission. At finalization the serial arm checked the immutable bytes and witnesses after the wait and handoff. The parallel arm could start earlier. Recipients completed \psOrderCompleted{}/\psOrderEnrolled{} tasks. The finalizer reused the admission fact in \psOrderReused{}. In \psOrderOverlap{} parallel runs the check overlapped stopping to handoff, and in \psOrderEarly{}/\psOrderParallelCompleted{} completed runs it finished before the wait returned. All \psOrderPositive{} paired medians favored parallel scheduling, and all \psOrderIQRCross{} interquartile intervals included zero (Table~\ref{tab:validation-order}). Removing this dependency had a smaller effect on return time than handing off retirement.
+
+\section{Interpretation and limits}
+\label{sec:limits}
+
+With known input roles and recipients, compact static sufficed for the tested public tasks. Full could condition public feedback or a later send on an actual classified read. Both policies let a worker use authentication without reading the credential. Each business output still needs a checkable relation.
+
+The backend identity uses a retained local listener. The storage study used two VMs on one physical host and required the object and keyed receipt to share a transaction. The guest kernels and listener supervisor survived the process exits. Redirects, federation, account delegation and noncooperating services remain outside this design. The ledger assumes bounded tables and integer cents. The models assume accurate Linux observations and exclude timing and availability channels.
+
+\section{Related work}
+
+\paragraph{Authorizing agent actions.} CaMeL tracks untrusted influences on interpreted branches and tool arguments~\cite{camel}. ContractWarden propagates approved damage bounds through native processes~\cite{contractwarden}. ActPlane relates harness policies to ordered system events~\cite{actplane}. Agenra charges tool attempts before invocation, including failed calls~\cite{agenra}. PactSpan tracks the admitted operation past caller retirement and preserves the receiver's right to abort (Table~\ref{tab:related}).
+
+\paragraph{Authority and provenance.} Capsicum delegates object rights by descriptor~\cite{capsicum}. PactSpan retains a descriptor to the approved listener. QUIRE authenticates RPC provenance with a device credential held by its network provider~\cite{quire}. Muse separates data suggesting an action from credential authority~\cite{muse}. PactSpan binds use to the service, account, operation and originating worker.
+
+\paragraph{Data flow and its observers.} Flume labels OS resources~\cite{flume}, while LIO raises the computation's label on a sensitive read~\cite{lio}. FlowFence's FaceDoor passes camera-derived data through opaque handles to trusted device sinks~\cite{iotflowfence}. PactSpan labels native data reads and reserves authentication for the broker. Nickel checks unwinding over domain-specific observations~\cite{nickel}. Our bounded models check lifecycle safety and conditional progress for approved effects, public choices and recipient observations.
+
+\paragraph{Durable decisions and retries.} An RPC reply can be lost after execution~\cite{rpc}. RIFL records completion with the operation, allowing RAMCloud's coordinator to finish a transaction after client failure~\cite{rifl}. In PactSpan the backend can confirm its write while the receiver can still abort delivery (Section~\ref{sec:handoff}).
+
+\section{Conclusion}
+
+PactSpan binds each admitted request to its caller and each deliverable result to its recipient. A service can finish after its caller retires even if the receiver aborts delivery. When the contract permits retirement handoff, the recipient can deploy or post a result while the reaper still holds the old UID. Reuse waits for exact retirement.\label{end:main-text}
+
+\appendix
+\section*{Ethical Considerations}
+
+The experiments used synthetic credentials, configurations, invoices and payments on controlled virtual machines. The remote-storage experiment connected the two VMs over authenticated SSH. Retirement and failure tests operated on reserved identities and task-local resources. The observations concern system behavior, synthetic business outputs and, for the local model cohort, task-level proposals and completion. They contain no customer credentials or financial transactions. The distinction between inability to establish an outcome and an observed abort matters to deployment: a user told that a release was canceled can still need to inspect a service that accepted a request before cancellation. A deployment exposing this interface should present those two facts separately.
+
+\paragraph{Use of generative AI.} An AI assistant helped inspect the artifact and primary papers, check measurements, draw figures, and draft and edit this manuscript. The evaluation tables and plotted measurements are regenerated from archived experiment records.
+
+\section*{Open Science}
+
+The artifact contains the launcher and kernel programs, typed broker, validators, receiver, consumer clients, protocol models and independent checks. Start with \path{PactSpan.md} and the five guides in \path{artifacts/docs/}. A run manifest binds the executable inputs and evaluation plans to file digests. The frozen evidence index links model runs, consumer observations and original failures to their digests. Each row of the public timing extract gives the randomized block, generation, outcome digest and all observed service, consumer and phase measurements. An empty field denotes a phase absent from that configuration. The rows reproduce the cell percentiles and the within-block service-return differences. Both storage placements include the backend database and the independently downloaded ledger. The model tables link each proposal and worker acknowledgment to its generation and recipient. The replay archive retains registered action sequences, requested waits, observed worker clocks, service receipts and consumers' files. Original failures and superseded runs retain their own evidence.
+
+From the project root, run \code{python3 paper-support/paper\_evidence.py} to check manuscript inputs against the pinned reports. With read access to the raw archives, add \code{--from-raw} to recompute those reports from execution records, consumer data and model sources, and to reproduce the individual timing rows. Run \code{python3 paper-support/plot\_measurements.py} with Matplotlib 3.10.8 to regenerate the single-column data figures. Option \code{--check} compares their PDF bytes. Rebuild the paper with \code{latexmk -cd -pdf -outdir=/tmp/pactspan-paper latex/usenixsecurity2027.tex}. The motivation and architecture diagrams use Feather icons by Cole Bemis, obtained from \href{https://www.svgrepo.com/collection/feather-icons/}{SVG Repo}. The editable paths and license are in \path{latex/figures/pactspan-icons.tex}.
+
+From \path{artifacts/}, run \code{python3 protocol/effects.py} or \code{python3 protocol/obligations.py} with \code{--output} and a new JSON path to replay the model checks. The reproduction guide gives the plotting and TeX prerequisites, the kernel requirements for live executions, and the commands for archive verification.
+
+\bibliographystyle{plainurl}
+\bibliography{reference}
+\end{document}

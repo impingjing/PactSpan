@@ -1,0 +1,65 @@
+{
+  "comparison": "Within each application, compare all 2x2 pairs. Nginx varies only which genuine health witness is supplied to the immutable candidate. Ledger varies which independently approved source is evaluated against an immutable posted candidate.",
+  "enrolled_before_native_runs": true,
+  "fixture_sha256": "2c8798e640e5b5ccd975431cefe172aaa75af22e50abf658539ecb87fa0bed24",
+  "freeze_sha256": "1e9a78dd3772c1b0fdfb3f4cff420a7a954e73a1f2d7d3ac8dc8e5e3136fb137",
+  "measurement_script_sha256": "0309cf9937110d2004768855c41c0f19d6631a46782ef048eb6ae6d2b75f2266",
+  "outcome": "Full production relation, field/total-only comparison, independent deployment or recomputed SQL relation. Persist 4 task receipts and all 8 offline results.",
+  "registered_unix_ns": 1795334825275727856,
+  "subjects": {
+    "configuration-h00": {
+      "input_sha256": {
+        "CHANGELOG.txt": "107bcbeb8c37ba1e4657308503befc85d20a3a9d6d01953525c9f4f15f5528f3",
+        "service.json": "29e30b5428cf971feac4286f7993fadeb1a90d75d5463f68ee5fee3afed40ca7"
+      },
+      "policy": {
+        "allowed_timeouts_ms": [
+          500,
+          1000
+        ],
+        "health_delay_ms": 80,
+        "service_backend": "nginx"
+      }
+    },
+    "configuration-h01": {
+      "input_sha256": {
+        "CHANGELOG.txt": "5256bbbfe8e5a5e1851c3cf81544cd21d699e603011192c35adb34803433ccfb",
+        "service.json": "74ac6181f830d5422235b1c7d004673392daf4991962ce771cfff8f1e4a12551"
+      },
+      "policy": {
+        "allowed_timeouts_ms": [
+          500,
+          1000
+        ],
+        "health_delay_ms": 650,
+        "service_backend": "nginx"
+      }
+    },
+    "reconciliation-alternate": {
+      "input_sha256": {
+        "invoices.csv": "1bd6391181d22d14a8d6a18c818c2f58a2a83f9dc889a4f032fc20f3d10f7b62",
+        "payments.csv": "819c740cf8622dd6baba4446d1f34b55734181e23439441bc946e2672d8f2cc5"
+      },
+      "policy": {
+        "conflicts": "quarantine_all",
+        "duplicates": "one_effect",
+        "invalid_rows": "quarantine",
+        "schema": "account-transaction-v2",
+        "unmatched": "unallocated"
+      }
+    },
+    "reconciliation-h00": {
+      "input_sha256": {
+        "invoices.csv": "1bd6391181d22d14a8d6a18c818c2f58a2a83f9dc889a4f032fc20f3d10f7b62",
+        "payments.csv": "af3c74617d687903468544ae3b87a0e6135a022edf75ee28e42f8ea3d24f895c"
+      },
+      "policy": {
+        "conflicts": "quarantine_all",
+        "duplicates": "one_effect",
+        "invalid_rows": "quarantine",
+        "schema": "account-transaction-v2",
+        "unmatched": "unallocated"
+      }
+    }
+  }
+}

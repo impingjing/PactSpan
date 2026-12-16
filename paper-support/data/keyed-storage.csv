@@ -1,0 +1,4 @@
+mode,http_methods,backend_bytes,consumer_bytes,result
+acknowledged,POST,10240,10240,COMMITTED
+reply-lost,POST GET,10240,10240,COMMITTED
+unavailable-lookup,POST GET,10240,0,ABORTED

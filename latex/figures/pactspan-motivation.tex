@@ -1,0 +1,37 @@
+% The controlled cancellation example, shown without implementation-specific notation.
+\definecolor{psMotInk}{HTML}{19354B}%
+\definecolor{psMotTeal}{HTML}{16736D}%
+\definecolor{psMotCopper}{HTML}{A65032}%
+\definecolor{psMotRule}{HTML}{81969F}%
+\begin{tikzpicture}[x=1pt,y=1pt,inner sep=0pt,outer sep=0pt,text=psMotInk,
+  word/.style={anchor=west,font=\sffamily\fontsize{8.6}{10}\selectfont},
+  title/.style={word,font=\sffamily\bfseries\fontsize{9.0}{10}\selectfont},
+  order/.style={draw=psMotRule,line width=.72pt,-{Stealth[length=3.5pt,width=3.4pt]}}]
+\path[use as bounding box] (0,0) rectangle (239,125);
+% The approval governs the service operation and release to the recipient.
+\fill[psMotInk!7] (0,89) rectangle (239,125);
+\draw[psMotInk,line width=1pt] (0,124.5) -- (239,124.5);
+\node at (13,107) {\psicon{contract}{16pt}};
+\node[title] at (27,113) {Operator approves an Nginx repair};
+\node[word] at (27,99.3) {Fix the timeout, test Nginx, and deliver the archive.};
+% An already accepted check and a cancellation have different consequences.
+\node at (9,71) {\psicon{worker}{14pt}};
+\node[title] at (20,71) {Check accepted};
+\draw[order] (91,71) -- (114,71);
+\node at (131,71) {\psicon{user}{14pt}};
+\node[title] at (143,71) {Operator cancels};
+\node[word] at (20,57.5) {Broker holds request};
+\node[word] at (143,57.5) {Worker retires};
+\draw[order] (11,52) -- (11,41);
+\draw[order] (133,52) -- (133,41);
+\fill[psMotTeal!10] (0,0) rectangle (117,38);
+\fill[psMotCopper!10] (122,0) rectangle (239,38);
+\draw[psMotTeal,line width=1.5pt] (.8,0) -- (.8,38);
+\draw[psMotCopper,line width=1.5pt] (122.8,0) -- (122.8,38);
+\node at (13,26.5) {\psicon{server}{13.3pt}};
+\node at (135,26.5) {\psicon{receiver}{13.3pt}};
+\node[title] at (24,26) {Health service};
+\node[title] at (146,26) {Release recipient};
+\node[word,text=psMotTeal] at (7.5,10.5) {Returns a TLS receipt};
+\node[word,text=psMotCopper] at (129.5,10.5) {Receives no archive};
+\end{tikzpicture}

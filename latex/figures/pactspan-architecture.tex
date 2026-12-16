@@ -1,0 +1,142 @@
+% Editable protocol schematic following the contract, execution and result boundaries of paper-support/sketches/PactSpan2.jpg.
+\definecolor{psInk}{HTML}{19354B}%
+\definecolor{psTeal}{HTML}{16736D}%
+\definecolor{psCopper}{HTML}{A65032}%
+\definecolor{psSlate}{HTML}{496272}%
+\definecolor{psLine}{HTML}{9AAEB4}%
+\definecolor{psMist}{HTML}{EDF3F3}%
+\definecolor{psMint}{HTML}{E5F1EC}%
+\definecolor{psSand}{HTML}{F7EEE8}%
+\begin{tikzpicture}[x=1cm,y=1cm,inner sep=0pt,outer sep=0pt,font=\sffamily\small,text=psInk,
+  lefttext/.style={anchor=west,align=left},
+  head/.style={lefttext,font=\sffamily\bfseries\small},
+  body/.style={lefttext,font=\sffamily\fontsize{8.2}{9.4}\selectfont},
+  key/.style={lefttext,font=\sffamily\fontsize{7.5}{8.6}\selectfont\bfseries},
+  dir/.style={draw=psInk,line width=.85pt,-{Stealth[length=2.0mm,width=1.5mm]}},
+  fact/.style={draw=psTeal,line width=.82pt},
+  scope/.style={draw=psLine,line width=.58pt},
+  token/.style={font=\sffamily\bfseries\footnotesize,minimum width=.61cm,minimum height=.42cm,rounded corners=1pt,fill=psInk,text=white}]
+\path[use as bounding box] (0,0) rectangle (17.70,8.76);
+% The three projections are keyed to the actual consumers of each contract term.
+\fill[psInk] (0,7.62) rectangle (3.42,8.76);
+\fill[psMist] (3.42,7.62) rectangle (17.70,8.76);
+\draw[psInk,line width=1pt] (3.42,8.74) -- (17.70,8.74);
+\node[fill=psMist,minimum width=.59cm,minimum height=.66cm,rounded corners=1.3pt] at (.48,8.20) {\psicon{contract}{13pt}};
+\node[head,text=white] at (.94,8.40) {User approval $C$};
+\node[body,text=white] at (.94,8.01) {Original expiry $T_C$};
+\node[token] at (3.92,8.29) {$G_s$};
+\node[head] at (4.37,8.29) {Stage Grant};
+\node[body] at (3.62,7.91) {Inputs, labels, dependencies};
+\draw[scope] (7.49,7.78) -- (7.49,8.55);
+\node[token] at (7.99,8.29) {$e$};
+\node[head] at (8.45,8.29) {Typed effect};
+\node[body] at (7.70,7.91) {Listener, request relation, credential use};
+\draw[scope] (12.81,7.78) -- (12.81,8.55);
+\node[token] at (13.33,8.29) {$R_s$};
+\node[head] at (13.78,8.29) {Result conditions};
+\node[body] at (13.02,7.91) {Output, recipient $u$, release relation};
+
+% Production paths.  Box geometry distinguishes the native boundary, the kernel
+% and the two real endpoints of the authenticated transport.
+\node at (.29,7.25) {\psicon{worker}{15pt}};
+\node[head] at (.71,7.22) {Native execution};
+\node at (6.16,7.25) {\psicon{key}{15pt}};
+\node[head] at (6.58,7.22) {Trusted request broker};
+\node at (12.88,7.25) {\psicon{server}{15pt}};
+\node[head] at (13.30,7.22) {Bound local service};
+\draw[scope] (0,6.93) -- (5.16,6.93);
+\draw[scope] (5.87,6.93) -- (11.70,6.93);
+\draw[scope] (12.59,6.93) -- (17.70,6.93);
+
+\fill[psSand] (.03,4.98) rectangle (2.81,6.70);
+\draw[psCopper,dash pattern=on 2.3pt off 1.7pt,line width=.75pt] (.03,4.98) rectangle (2.81,6.70);
+\node[key,text=psCopper] at (.20,6.42) {UNTRUSTED};
+% An executable and its child processes within the original worker domain.
+\draw[psCopper,line width=.80pt] (.24,6.10) -- (.24,5.60) -- (.43,5.60) (.24,5.87) -- (.43,5.87);
+\fill[psCopper] (.18,6.04) rectangle (.30,6.16);
+\node[body] at (.52,6.10) {Worker $g$};
+\node[body] at (.52,5.74) {Native tools};
+\node[body] at (.19,5.20) {Direct or MCP entry};
+\fill[psInk] (3.17,4.98) rectangle (5.19,6.70);
+\node[key,text=white] at (3.32,6.42) {KERNEL \ $G_s$};
+\node[body,text=white] at (3.32,6.03) {UID, cgroup};
+\node[body,text=white] at (3.32,5.69) {Inode, label};
+\node[body,text=white] at (3.32,5.34) {Close, egress};
+\draw[dir] (2.81,5.84) -- (3.15,5.84);
+\draw[dir] (5.19,5.84) -- (5.77,5.84);
+
+% A scope record above the acceptance journal depicts on-demand credential use.
+\fill[psMist] (5.82,4.98) rectangle (11.73,6.70);
+\draw[psTeal,line width=1.30pt] (5.84,4.98) -- (5.84,6.70);
+\node[key,text=psTeal] at (6.00,6.42) {ADMISSION \ $e$};
+\node[body] at (6.00,6.03) {Bind live source $g$ and its data label};
+\node[body] at (6.00,5.69) {Fix method, path, listener and body $b$};
+\node[body] at (6.00,5.34) {Check gate, account and original expiry};
+\node[key,anchor=east,text=psTeal] at (11.50,6.42) {Credential vault};
+\draw[dir] (11.74,6.04) -- (12.40,6.04);
+\draw[dir] (12.43,5.56) -- (11.74,5.56);
+\draw[psSlate,line width=.68pt] (12.54,6.33) -- (12.43,6.33) -- (12.43,5.42) -- (12.54,5.42);
+\node[font=\sffamily\fontsize{7.2}{8.1}\selectfont,text=psSlate] at (12.14,6.30) {send};
+\node[font=\sffamily\fontsize{7.2}{8.1}\selectfont,text=psSlate] at (12.14,5.30) {reply};
+\node[key] at (12.62,6.42) {SERVICE APPLY};
+\node[body] at (12.62,6.08) {Nginx parse, start or reload, TLS probe};
+\draw[scope] (12.62,5.85) -- (17.70,5.85);
+\node[key] at (12.62,5.59) {ARTIFACT STAGE};
+\node[body] at (12.62,5.23) {Store provisional immutable bytes};
+\node[body,text=psSlate] at (.04,4.64) {Approved data and credential references};
+\node[body,text=psSlate] at (5.87,4.64) {Persist $(g,e,H(b))$ and source fact before send};
+\node[body,text=psSlate] at (12.62,4.64) {Public reply or preclassified secret inode};
+
+% Native completion, request settlement and immutable validation produce
+% distinct facts. The horizontal comb is an AND-join, not a total order.
+\draw[psInk,line width=.70pt] (0,4.25) -- (17.70,4.25);
+\fill[psMist] (0,2.57) rectangle (17.70,4.23);
+\draw[scope] (5.56,2.74) -- (5.56,4.06);
+\draw[scope] (11.95,2.74) -- (11.95,4.06);
+\node[key,text=psTeal] at (.20,3.94) {NATIVE COMPLETION};
+\node[body] at (.20,3.51) {\textbf{Successful wait} and sealed terminal for $g$};
+\node[body] at (.20,3.15) {Closed gate and durable retirement custody};
+\node[body] at (.20,2.83) {UID stays reserved until exact retirement};
+\node[key,text=psTeal] at (5.77,3.94) {REQUEST DISPOSITION};
+\node[body,text=psTeal] at (5.77,3.54) {\textbf{All receipts known}};
+\node[body] at (5.77,3.14) {For the same $g$ and};
+\node[body] at (5.77,2.83) {accepted requests};
+\draw[scope] (8.63,2.76) -- (8.63,3.66);
+\node[body,text=psCopper] at (8.87,3.54) {\textbf{Unknown outcome}};
+\node[body] at (8.87,3.14) {Retain on recovery.};
+\node[body] at (8.87,2.83) {Block a fresh permit.};
+\node[key,text=psTeal] at (12.15,3.94) {CONTENT VALIDATION \ $R_s$};
+\node[body] at (12.15,3.51) {\textbf{Fixed inputs and object $h$}, validator $v$};
+\node[body] at (12.15,3.15) {May verify $w$ during native retirement};
+\foreach \x in {2.70,7.10,14.77} {
+  \draw[fact] (\x,2.57) -- (\x,2.29);
+  \fill[white,draw=psTeal,line width=.80pt] (\x,2.57) circle (.058);
+}
+\draw[fact] (2.70,2.29) -- (14.77,2.29);
+\draw[fact,-{Stealth[length=1.8mm]}] (8.57,2.29) -- (8.57,1.91);
+
+% The receiver decides at a different linearization point from either gate.
+\node[head] at (.02,1.50) {Final authorization};
+\node[body] at (.02,1.04) {Original $C$ active, exact Grant derivation};
+\node[body] at (.02,.66) {and receiver registration for $(g,u)$};
+\draw[dir] (5.18,1.21) -- (5.86,1.21);
+\fill[psInk] (5.90,.57) rectangle (9.64,1.89);
+\node[head,text=white] at (6.10,1.55) {Issue result permit};
+\node[body,text=white] at (6.10,1.11) {Bind $g$, manifest, $u$, $T_C$};
+\draw[dir] (9.65,1.21) -- (10.47,1.21);
+\node at (10.84,1.60) {\psicon{receiver}{12pt}};
+\node[key] at (11.16,1.56) {RECEIVER};
+\node[body] at (10.62,1.12) {Open decision};
+\draw[psCopper,line width=.80pt,-{Stealth[length=1.7mm]}] (11.54,.42) -- (11.54,.90);
+\node[font=\sffamily\fontsize{8.0}{8.8}\selectfont,text=psCopper] at (11.54,.23) {Abort request};
+\draw[dir] (12.68,1.23) -- (13.03,1.23) |- (13.35,1.63);
+\draw[dir] (13.03,1.23) |- (13.35,.70);
+\fill[psMint] (13.42,1.27) rectangle (17.70,1.99);
+\draw[psTeal,line width=1.6pt] (13.42,1.27) -- (13.42,1.99);
+\node[key,text=psTeal] at (13.60,1.64) {COMMIT};
+\node[body] at (14.89,1.63) {$u$ reads object $h$};
+\fill[psSand] (13.42,.32) rectangle (17.70,1.04);
+\draw[psCopper,line width=1.6pt] (13.42,.32) -- (13.42,1.04);
+\node[key,text=psCopper] at (13.60,.69) {ABORT};
+\node[body] at (14.89,.68) {No artifact bytes};
+\end{tikzpicture}

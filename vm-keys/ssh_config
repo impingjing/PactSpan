@@ -1,0 +1,13 @@
+Host liuwj-kernel
+    HostName 10.0.2.2
+    Port 2227
+    User liuwj
+    IdentityFile /home/pingj/flowfence/vm-keys/liuwj/id_ed25519
+    IdentitiesOnly yes
+    BatchMode yes
+    ConnectTimeout 8
+    StrictHostKeyChecking yes
+    UserKnownHostsFile /home/pingj/flowfence/vm-keys/known_hosts
+    HostKeyAlias liuwj-chaibw-2227
+    ServerAliveInterval 15
+    ServerAliveCountMax 3
